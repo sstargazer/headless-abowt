@@ -1,0 +1,167 @@
+**Create a Headless Shopify E-Commerce Frontend with Angular**
+
+Build a complete headless commerce application using **Angular 18+** (latest stable version) with the following specifications:
+
+## Project Structure Requirements
+
+1. **Use standalone components exclusively** - no NgModule or AppModule
+2. Implement Angular Router with standalone component configuration
+3. Use functional guards and interceptors where applicable
+
+## Core Routes & Components
+
+Create the following routes with standalone components:
+- `/login` - Customer login page
+- `/register` - Customer registration page  
+- `/products` - Product listing page (display first 20 products)
+- `/cart` - Shopping cart view
+- `/profile` - Customer profile page
+
+## Shopify Integration Configuration
+
+**Create `src/app/config/shopify.config.ts`:**
+```typescript
+export const shopifyConfig = {
+  shopDomain: 'YOUR_SHOP_NAME.myshopify.com',
+  apiVersion: '2025-01',
+  storefrontToken: 'YOUR_STOREFRONT_ACCESS_TOKEN'
+};
+```
+
+**Storefront API Endpoint:**
+`https://${shopifyConfig.shopDomain}/api/${shopifyConfig.apiVersion}/graphql.json`
+
+## Authentication Implementation
+
+**IMPORTANT:** The Shopify store uses **passwordless authentication** (Customer Accounts with one-time email codes). Implement this flow:
+
+1. Customer enters email on login page
+2. Send mutation to trigger Shopify's one-time code email
+3. Customer receives code via email and enters it
+4. Validate code and establish session
+5. Store customer access token securely
+
+Create an `AuthService` that handles:
+- Customer login with email/one-time code
+- Customer registration
+- Session management using Shopify Customer Account API
+- Token storage and refresh logic
+
+## Services to Implement
+
+### 1. ProductsService (`src/app/services/products.service.ts`)
+Fetch products using this Storefront API GraphQL query:
+```graphql
+query getProducts {
+  products(first: 20) {
+    edges {
+      node {
+        id
+        title
+        description
+        featuredImage {
+          url
+          altText
+        }
+        variants(first: 1) {
+          edges {
+            node {
+              id
+              price {
+                amount
+                currencyCode
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+### 2. CartService (`src/app/services/cart.service.ts`)
+- Create cart using Shopify Storefront API
+- Add/remove items
+- Update quantities
+- **Redirect to Shopify's hosted checkout page** (don't build custom checkout)
+- Use cart's `checkoutUrl` property for checkout redirect
+
+### 3. AuthService (`src/app/services/auth.service.ts`)
+- Handle passwordless login flow
+- Customer registration
+- Profile management
+- Session persistence
+
+## HTTP Configuration
+
+- Create an HTTP interceptor to add the Storefront API token to all requests
+- Add proper error handling for API failures
+- Include retry logic for failed requests
+
+## UI/Styling Requirements
+
+- Use **TailwindCSS** for styling (include in project setup)
+- Keep design minimal and clean
+- Responsive layout (mobile-first approach)
+- Include basic product cards with:
+  - Product image
+  - Title
+  - Price
+  - "Add to Cart" button
+- Shopping cart icon with item count badge in header
+- Loading states for async operations
+
+## Environment Configuration
+
+**Create `.env.example` file:**
+```
+SHOPIFY_DOMAIN=your-shop.myshopify.com
+SHOPIFY_STOREFRONT_TOKEN=shptka_xxx
+SHOPIFY_API_VERSION=2025-01
+```
+
+**Create `.env` file** (add to .gitignore)
+
+Configure Angular to read environment variables and inject them into `shopify.config.ts`
+
+## Additional Requirements
+
+1. Add proper TypeScript interfaces for:
+   - Shopify Product
+   - Cart
+   - Customer
+   - API responses
+
+2. Implement route guards:
+   - Auth guard for protected routes (`/profile`, `/cart`)
+   - Redirect unauthenticated users to `/login`
+
+3. Error handling:
+   - Display user-friendly error messages
+   - Handle network failures gracefully
+
+4. State management:
+   - Use Angular Signals for reactive state (cart count, auth state)
+   - Persist cart to localStorage as backup
+
+5. Include basic form validation for login/register pages
+
+6. Add loading spinners/skeletons for data fetching
+
+## Project Setup Checklist
+
+- [ ] Angular 18+ with standalone components
+- [ ] TailwindCSS configured
+- [ ] Angular Router with standalone configuration
+- [ ] HTTP Client setup with interceptors
+- [ ] Environment variables configured
+- [ ] All services implemented
+- [ ] All routes and components created
+- [ ] Shopify Storefront API integration working
+- [ ] Passwordless authentication flow implemented
+- [ ] Cart functionality with Shopify checkout redirect
+- [ ] Responsive UI with minimal styling
+
+**Start with the project scaffolding, then implement services, then components, and finally integrate everything together.**
+
